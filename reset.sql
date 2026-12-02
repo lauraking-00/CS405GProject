@@ -12,10 +12,10 @@ Purpose: To allow for a clean reset of tables and views
 drop view if exists ClassroomReservations;
 
 -- Delete all tables if they exist
-drop table if exists Student;
+drop table if exists FieldTripEvents;
+drop table if exists Meetings;
+drop table if exists Events;
 drop table if exists Memberships;
 drop table if exists Clubs;
-drop table if exists Events;
-drop table if exists Meetings;
-drop table if exists FieldTripEvents;
 drop table if exists Faculty;
+drop table if exists Student;
