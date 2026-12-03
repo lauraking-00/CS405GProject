@@ -56,11 +56,11 @@ def insert(database, table, columns, values):
 
 
 
-# ----------------------------------------------------------------------
+
 # Functions used by the GUI
 # Each function below opens its own connection, runs one operation,
 # and closes the connection again, so the GUI never has to manage one.
-# ----------------------------------------------------------------------
+
 
 # Python function that turns a MySQL value into text for the GUI table
 # TIME columns come back from MySQL as timedelta objects and DATE columns
