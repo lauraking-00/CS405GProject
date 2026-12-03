@@ -78,8 +78,6 @@ def clean_value(value):
 # Python function corresponding to running any SELECT statement
 # This opens its own connection and returns every row found,
 # with each value already converted to text by clean_value
-# sql (string) - the SELECT statement, using %s for each value
-# params (list) - list of values to fill in the %s placeholders
 def run_query(sql, params=()):
     db = connect_to_database()
     try:
@@ -118,10 +116,6 @@ def add_student(student_id, name, grade):
 
 # Python function corresponding to INSERT INTO Memberships VALUES (club, student, year)
 # Allows a student to join a club for a specific year
-# The student and the club (for that year) must already exist
-# student_id (int) - the student's ID number
-# club_name (string) - the name of the club
-# year (int) - the year the student is a member
 def join_club(student_id, club_name, year):
     db = connect_to_database()
     try:
@@ -139,7 +133,6 @@ def get_students():
 
 # Python function corresponding to SELECT FROM Memberships WHERE student_ID = (id)
 # This will return every club (and year) that a student is a member of
-# student_id (int) - the student's ID number
 def get_student_memberships(student_id):
     return run_query(
         "SELECT club_name, year FROM Memberships "
@@ -151,8 +144,6 @@ def get_student_memberships(student_id):
 # This will return all meetings and events a student is expected to
 # attend. A student attends the events of the clubs they were a member
 # of in the year the event takes place.
-# student_id (int) - the student's ID number
-# date (string) - a specific date as YYYY-MM-DD, or None to return every date
 def get_student_schedule(student_id, date=None):
     sql = ("SELECT e.name, e.date, e.start_time, e.end_time, e.Description "
            "FROM Memberships m "
@@ -170,8 +161,6 @@ def get_student_schedule(student_id, date=None):
 # *****Faculty Management*****
 # Python function corresponding to INSERT INTO Faculty VALUES (id, name)
 # Adds a new faculty member to the database
-# faculty_id (int) - the faculty member's ID number
-# name (string) - the faculty member's full name
 def add_faculty(faculty_id, name):
     db = connect_to_database()
     try:
@@ -184,9 +173,6 @@ def add_faculty(faculty_id, name):
 # Assigns a faculty advisor to a club for a specific year
 # If the club already exists that year its advisor is replaced,
 # otherwise the club is created for that year with this advisor
-# faculty_id (int) - the ID number of the new advisor
-# club_name (string) - the name of the club
-# year (int) - the year the faculty member advises the club
 def assign_advisor(faculty_id, club_name, year):
     db = connect_to_database()
     try:
@@ -208,7 +194,6 @@ def get_faculty():
 
 # Python function corresponding to SELECT FROM Clubs WHERE faculty_ID = (id)
 # This will return every club (and year) a faculty member advises
-# faculty_id (int) - the faculty member's ID number
 def get_faculty_clubs(faculty_id):
     return run_query(
         "SELECT name, year FROM Clubs "
@@ -221,9 +206,6 @@ def get_faculty_clubs(faculty_id):
 # Python function corresponding to INSERT INTO Clubs VALUES (name, faculty, year)
 # Creates a new club for a specific year, with its faculty advisor
 # The faculty member must already exist
-# club_name (string) - the name of the club
-# faculty_id (int) - the ID number of the club's faculty advisor
-# year (int) - the year the club exists
 def create_club(club_name, faculty_id, year):
     db = connect_to_database()
     try:
@@ -242,8 +224,6 @@ def get_clubs():
 
 # Python function corresponding to SELECT FROM Memberships JOIN Student
 # This will return every student who is a member of a club in a given year
-# club_name (string) - the name of the club
-# year (int) - the year to look up
 def get_club_members(club_name, year):
     return run_query(
         "SELECT s.ID, s.name, s.grade "
@@ -254,7 +234,6 @@ def get_club_members(club_name, year):
 
 # Python function corresponding to SELECT FROM Clubs JOIN Faculty
 # This will return every club along with its faculty advisor
-# year (int) - the year to look up, or None to return every year
 def get_clubs_and_advisors(year=None):
     sql = ("SELECT c.name, c.year, f.ID, f.name "
            "FROM Clubs c JOIN Faculty f ON f.ID = c.faculty_ID")
@@ -268,8 +247,6 @@ def get_clubs_and_advisors(year=None):
 
 # Python function corresponding to SELECT FROM Events WHERE name = (club)
 # This will return all meetings and events for a club
-# club_name (string) - the name of the club
-# year (int) - the year to look up, or None to return every year
 def get_club_events(club_name, year=None):
     sql = ("SELECT name, date, start_time, end_time, Description "
            "FROM Events WHERE name = %s")
@@ -345,7 +322,6 @@ def get_all_events():
 
 # Python function corresponding to SELECT FROM Events WHERE date = (date)
 # This will return every meeting and event on a specific date
-# date (string) - the date to look up as YYYY-MM-DD
 def get_events_by_date(date):
     return run_query(
         "SELECT name, date, start_time, end_time, Description "
