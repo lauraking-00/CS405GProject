@@ -52,3 +52,16 @@ def insert(database, table, columns, values):
     sql = f"INSERT INTO {table} ({column_vals}) VALUES ({placeholder_vals})"
     cursor.execute(sql, values)
     database.commit()
+
+# Python function corresponding to UPDATE SET WHERE
+# table (string) - the name of the table
+# updates (list) - list of updates formatted as (column name) = (value) strings
+# condition (string) - condition to filter data i.e. >10
+# values (list) - list of values
+def update_set_where(database, table, updates, condition, values):
+    cursor = database.cursor()
+    update_vals = ", ".join(updates)
+    sql = f"UPDATE {table} SET {update_vals} WHERE {condition}"
+    cursor.execute(sql, values)
+    database.commit()
+
