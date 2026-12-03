@@ -29,3 +29,11 @@ def test_select_from_where(database_connection):
         condition, 
         values)
     print("\n")
+
+# database_connection - the database connection object returned by connect_to_database
+def update_set_from_where(database_connection):
+    table = "student"
+    updates = ["grade = %s"]
+    condition = "name = %s"
+    values = [5, "John Backpack"]
+    database.update_set_where(database_connection, table, updates, condition, values)
