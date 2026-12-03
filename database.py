@@ -52,3 +52,5 @@ def insert(database, table, columns, values):
     sql = f"INSERT INTO {table} ({column_vals}) VALUES ({placeholder_vals})"
     cursor.execute(sql, values)
     database.commit()
+
+
