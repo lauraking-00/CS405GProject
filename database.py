@@ -26,6 +26,20 @@ def select_all(database, table):
     print(results)
     return results
 
+# Python function corresponding to SELECT FROM WHERE
+# table (string) - the name of the table
+# columns (list) - list of column names
+# condition (string) - condition to filter data i.e. >10
+# values (list) - list of values
+def select_from_where(database, table, columns, condition, values):
+    cursor = database.cursor()
+    column_vals = ", ".join(columns)
+    sql = f"SELECT {column_vals} FROM {table} WHERE {condition}"
+    cursor.execute(sql, values)
+    results = cursor.fetchall()
+    print(results)
+    return results
+
 # Python function corresponding to INSERT INTO (table) VALUES (values)
 # table (string) - the name of the table
 # columns (list) - list of column names
