@@ -1,5 +1,6 @@
 import mysql.connector
 import config
+from sshtunnel import SSHTunnelForwarder
 
 # The purpose of this file is to create Python functions corresponding 
 # to SQL operations
@@ -8,12 +9,27 @@ import config
 # Connects to the database using the information
 # provided in the config.py file
 def connect_to_database():
-    # Connect to MySQL database
-    return mysql.connector.connect(
-    host =config.host,
-    user = config.user,
-    password = config.password,
-    database = config.database)
+    # Establish SSH tunnel onto univserity server
+    tunnel = SSHTunnelForwarder(
+        # 22 is the standard port for SSH
+        (config.SSH_HOST, 22),
+        ssh_username = config.SSH_USERNAME,
+        ssh_password = config.SSH_PASSWORD,
+        # 3306 is the standard port for MySQL
+        remote_bind_address=(config.SQL_HOST, 3306)
+    )
+
+    tunnel.start()
+
+    # Connect to MySQL database through tunnel
+    database = mysql.connector.connect(
+        host = "127.0.0.1", #local host
+        port = tunnel.local_bind_port,
+        user = config.SQL_USER,
+        password = config.SQL_PASSWORD,
+        database = config.SQL_DATABASE
+    )
+    return database, tunnel
 
 # Python function corresponding to SELECT * FROM (table)
 # This will display the table
@@ -79,7 +95,7 @@ def clean_value(value):
 # This opens its own connection and returns every row found,
 # with each value already converted to text by clean_value
 def run_query(sql, params=()):
-    db = connect_to_database()
+    db, tunnel = connect_to_database()
     try:
         cursor = db.cursor()
         cursor.execute(sql, params)
@@ -107,7 +123,7 @@ def explain_error(error):
 # Python function corresponding to INSERT INTO Student VALUES (id, name, grade)
 # Adds a new student to the database
 def add_student(student_id, name, grade):
-    db = connect_to_database()
+    db, tunnel = connect_to_database()
     try:
         insert(db, "Student", ["ID", "name", "grade"], [student_id, name, grade])
     finally:
@@ -117,7 +133,7 @@ def add_student(student_id, name, grade):
 # Python function corresponding to INSERT INTO Memberships VALUES (club, student, year)
 # Allows a student to join a club for a specific year
 def join_club(student_id, club_name, year):
-    db = connect_to_database()
+    db, tunnel = connect_to_database()
     try:
         insert(db, "Memberships", ["club_name", "student_ID", "year"],
                [club_name, student_id, year])
@@ -162,7 +178,7 @@ def get_student_schedule(student_id, date=None):
 # Python function corresponding to INSERT INTO Faculty VALUES (id, name)
 # Adds a new faculty member to the database
 def add_faculty(faculty_id, name):
-    db = connect_to_database()
+    db, tunnel = connect_to_database()
     try:
         insert(db, "Faculty", ["ID", "name"], [faculty_id, name])
     finally:
@@ -174,7 +190,7 @@ def add_faculty(faculty_id, name):
 # If the club already exists that year its advisor is replaced,
 # otherwise the club is created for that year with this advisor
 def assign_advisor(faculty_id, club_name, year):
-    db = connect_to_database()
+    db, tunnel = connect_to_database()
     try:
         cursor = db.cursor()
         cursor.execute(
@@ -207,7 +223,7 @@ def get_faculty_clubs(faculty_id):
 # Creates a new club for a specific year, with its faculty advisor
 # The faculty member must already exist
 def create_club(club_name, faculty_id, year):
-    db = connect_to_database()
+    db, tunnel = connect_to_database()
     try:
         insert(db, "Clubs", ["name", "faculty_ID", "year"],
                [club_name, faculty_id, year])
@@ -271,7 +287,7 @@ def schedule_event(club_name, date, start_time, end_time, description,
                    event_type, place):
     year = int(date[:4])
 
-    db = connect_to_database()
+    db, tunnel = connect_to_database()
     try:
         cursor = db.cursor()
 
@@ -336,3 +352,6 @@ def get_classroom_reservations():
     return run_query(
         "SELECT name, date, start_time, classroom "
         "FROM ClassroomReservations ORDER BY date, start_time, classroom")
+
+
+

@@ -2,7 +2,7 @@ import database
 import test_database
 
 def main():
-    database_connection = database.connect_to_database()
+    database_connection, tunnel = database.connect_to_database()
 
     if database_connection.is_connected():
         print("Successfully connected to the database.")
@@ -17,6 +17,7 @@ def main():
     #test_database.update_set_from_where(database_connection)
 
     database_connection.close()
+    tunnel.stop()
 
 if __name__ == "__main__":
     main()
